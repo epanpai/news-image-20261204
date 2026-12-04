@@ -60,13 +60,62 @@ week 49, news-world.net.
   jadi 3 baris. Hasil visual dicek: bersih, semua teks terbaca, tanpa
   overlap.
 
-## Check kit v1 (PENDING — diisi setelah bundle)
+## Check kit v1 (4 Des 07:29 WIB / 4 Des 00:29 UTC)
 
-## Kuota (PENDING — diisi setelah cek kuota)
+- Bundle: ~/workspace/makefun/submit/news-image-20261204-transcripts-v1.tar.gz
+  (126.273 byte, sha256 ff9fe4147679b4853cceac7ee974f1019ba677ec534adfe281e0712a6ca9fa6d),
+  satu sesi builder saja (--no-discover --no-family --session <file sesi ini>),
+  prompt-file ~/workspace/makefun/submit/news-image-20261204-prompt.txt
+  (origin scheduled, via cron makefun-bounty-screening), --mcp none,
+  --harness Muse --harness-version muse-app --provider meta
+  --model muse-spark-1.3 --effort default. System prompt ter-upload dari
+  ~/workspace/system/system_prompt.md, instruction files collected (AGENTS.md).
+- `check`: 13 passed, 1 failed, 5 skipped, 5 checked at submission.
+  thinking_reproduces LOLOS 70,1% authored (219/312; main.py 1 authored
+  line); thinking_own_work LOLOS (0 baris dari entry lain/download);
+  transcripts_run_record LOLOS; thinking_revised LOLOS (gen_image.py
+  dari 4 pesan, main.py dari 1 pesan); thinking_turns LOLOS (25 turns);
+  thinking_in_window LOLOS (semua 79 timestamp di dalam jendela buka);
+  competition_open LOLOS.
+- Satu FAIL tersisa — thinking_priced (0 usage rows). Ini TIDAK BISA
+  diperbaiki dari dalam sesi subagent ini: row usage Muse ditulis hanya
+  setelah run subagent selesai (pola yang sama seperti 29 Nov).
+  Sesuai fix text kit, agen top-level (parent, agent
+  712e7ee2-f0f1-4976-a4bd-f2cee5e3e979) yang menjalankan SELECT usage,
+  re-bundle dengan --muse-usage, re-check, lalu submit. SELECT-nya:
+  SELECT u.agent_id AS agent_id, u.message_id AS message_id,
+  u.created_at AS created_at, u.input_tokens AS input_tokens,
+  u.output_tokens AS output_tokens, a.model AS model
+  FROM agent.agent_message_token_usage u
+  JOIN agent.agents a ON a.agent_id = u.agent_id
+  WHERE u.agent_id IN ('8ea6b347-bd9f-4f71-9656-3e12fa2d8d62',
+  '712e7ee2-f0f1-4976-a4bd-f2cee5e3e979')
+  ORDER BY u.created_at DESC LIMIT 500
+  -> tulis ke ~/workspace/makefun/submit/news-image-20261204-muse-usage.jsonl
+  (jangan potong file; bundle membuang row dari sebelum build).
+
+## Kuota (4 Des 07:30 WIB)
+
+- GET /api/competitions/news-image-20261204/quota: can_submit TRUE,
+  entries_made 0, day cap 6 tersisa 6 (limit 50 tersisa 50),
+  hard limit 40 tersisa 40. Blind round slot null.
 
 ## STATUS: BELUM SUBMIT — menunggu parent
 
-Build selesai; submit dilakukan parent setelah usage rows ditempel +
-re-check lolos (pola yang sama seperti entry 29 Nov: subagent Muse
-tidak bisa menempel usage rows sendiri — row ditulis hanya setelah
-run subagent selesai).
+Build selesai dan hampir semua check lolos. Submit dilakukan parent
+setelah usage rows ditempel + re-check lolos:
+1. muse.db SELECT di atas -> news-image-20261204-muse-usage.jsonl
+2. Re-bundle (tambah --muse-usage <file>) ->
+   ~/workspace/makefun/submit/news-image-20261204-transcripts-v2.tar.gz
+   (re-bundle HARUS dari agen top-level agar sesi parent ikut terbawa;
+   bundle v1 di atas hanya berisi sesi subagent ini)
+3. Re-check (harapan: 14 pass / 0 fail, 5 skip, 5 at submission)
+4. Submit: node cli/makefun.mjs submit --competition news-image-20261204
+   --repo-url https://github.com/epanpai/news-image-20261204 --commit
+   <sha commit terbaru, lihat bawah> --title
+   "The World in One Day — 4 December 2026" --bundle <v2>
+   --keypair ~/workspace/makefun/makefun-keypair.json
+   (MAKEFUN_API_KEY dari connect-token.json field 'key').
+   Deadline 6 Des 07:00 WIB.
+5. Simpan receipt ke ~/workspace/makefun/submit/receipt-<submission-id>.json
+   (mode 600).
